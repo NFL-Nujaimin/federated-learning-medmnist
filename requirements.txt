@@ -1,0 +1,11 @@
+# CPU-only PyTorch is enough. For a smaller download on Linux, first run:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+# (torch and torchvision must come from the same index, or medmnist fails to load)
+torch>=2.2
+torchvision>=0.17
+flwr[simulation]>=1.45,<2.0
+medmnist>=3.0
+numpy>=1.26
+pandas>=2.0
+matplotlib>=3.8
+pytest>=8.0
