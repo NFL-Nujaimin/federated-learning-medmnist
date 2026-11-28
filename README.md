@@ -86,12 +86,12 @@ and `results_table.md` (also written into this README).
 Useful options:
 
 ```bash
-python run_experiments.py --only fedavg_dir0.1 fedprox_dir0.1
-python run_experiments.py --rounds 50 --mu 0.1
-python run_experiments.py --fraction-train 0.5
-python run_experiments.py --no-client-eval
-python make_report.py
-pytest -q
+python run_experiments.py --only fedavg_dir0.1 fedprox_dir0.1   # just the hard case
+python run_experiments.py --rounds 50 --mu 0.1                  # longer, stronger proximal term
+python run_experiments.py --fraction-train 0.5                  # only half the clients per round
+python run_experiments.py --no-client-eval                      # skip local validation (faster)
+python make_report.py                                           # redraw plots from existing JSON
+pytest -q                                                       # unit tests (no download needed)
 ```
 
 ## Project structure
