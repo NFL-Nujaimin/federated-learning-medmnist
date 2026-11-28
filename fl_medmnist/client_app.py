@@ -1,9 +1,4 @@
-"""Flower ClientApp: one simulated hospital.
-
-Each client receives the global model plus a config (which partition scheme,
-learning rate, FedProx mu, ...) from the server, trains on its own shard of
-PathMNIST and sends back updated weights. Raw images never leave the client.
-"""
+"""Flower ClientApp: One Hospital/Client"""
 
 from __future__ import annotations
 
@@ -15,7 +10,6 @@ from fl_medmnist.data import load_client_data
 from fl_medmnist.model import SmallCNN
 from fl_medmnist.task import evaluate, train
 
-# Each simulated client gets one CPU core; stop PyTorch fighting over threads.
 torch.set_num_threads(1)
 
 app = ClientApp()
@@ -42,12 +36,10 @@ def _setup(msg: Message, context: Context):
 @app.train()
 def train_fn(msg: Message, context: Context) -> Message:
     cfg, model, train_loader, _ = _setup(msg, context)
-    # FedProx's strategy injects "proximal-mu"; FedAvg doesn't, so default to 0.
     mu = float(cfg["proximal-mu"]) if "proximal-mu" in cfg else 0.0
     train_loss = train(model, train_loader, epochs=int(cfg["local-epochs"]), lr=float(cfg["lr"]), proximal_mu=mu)
     content = RecordDict({
         "arrays": ArrayRecord(model.state_dict()),
-        # "num-examples" is the weight FedAvg uses when averaging client models.
         "metrics": MetricRecord({"train_loss": train_loss, "num-examples": len(train_loader.dataset)}),
     })
     return Message(content=content, reply_to=msg)

@@ -38,7 +38,6 @@ hold only one or two classes, which is the hard case FL has to survive.
 
 ![Test accuracy per round](results/accuracy_curves.png)
 
-<!-- RESULTS:START -->
 | Partition | Strategy | Final test acc | Mean ± std, last 5 rounds | Best acc (round) | Macro-F1 | Rounds to 80% | Time (min) |
 |---|---|---|---|---|---|---|---|
 | IID | FedAvg | 85.82% | 85.90% ± 0.16% | 86.16% (29) | 0.810 | 7 | 13.1 |
@@ -47,7 +46,6 @@ hold only one or two classes, which is the hard case FL has to survive.
 | Dirichlet α=0.5 | FedProx | 85.11% | 84.28% ± 0.53% | 85.11% (30) | 0.801 | 7 | 12.5 |
 | Dirichlet α=0.1 | FedAvg | 81.10% | 81.67% ± 0.89% | 83.98% (20) | 0.734 | 9 | 12.7 |
 | Dirichlet α=0.1 | FedProx | 82.58% | 82.97% ± 0.50% | 83.73% (25) | 0.746 | 12 | 12.4 |
-<!-- RESULTS:END -->
 
 ![Final accuracy](results/final_accuracy_bar.png)
 
@@ -72,14 +70,12 @@ hold only one or two classes, which is the hard case FL has to survive.
 ```bash
 git clone https://github.com/NFL-Nujaimin/federated-learning-medmnist.git
 cd federated-learning-medmnist
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-# Optional on Linux: small CPU-only PyTorch. Install torch AND torchvision from the
-# same index, or medmnist's torchvision won't match and its download will fail.
+python -m venv .venv && source .venv/bin/activate
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 
-python run_experiments.py --quick   # 3 rounds per run, checks your setup in a few minutes
-python run_experiments.py           # full benchmark: 6 runs x 30 rounds (~13 min per run on a 4-core CPU)
+python run_experiments.py --quick
+python run_experiments.py
 ```
 
 PathMNIST (~200 MB) downloads automatically into `data/` on the first run.
@@ -90,12 +86,12 @@ and `results_table.md` (also written into this README).
 Useful options:
 
 ```bash
-python run_experiments.py --only fedavg_dir0.1 fedprox_dir0.1   # just the hard case
-python run_experiments.py --rounds 50 --mu 0.1                  # longer, stronger proximal term
-python run_experiments.py --fraction-train 0.5                  # only half the clients per round
-python run_experiments.py --no-client-eval                      # skip local validation (faster)
-python make_report.py                                           # redraw plots from existing JSON
-pytest -q                                                        # unit tests (no download needed)
+python run_experiments.py --only fedavg_dir0.1 fedprox_dir0.1
+python run_experiments.py --rounds 50 --mu 0.1
+python run_experiments.py --fraction-train 0.5
+python run_experiments.py --no-client-eval
+python make_report.py
+pytest -q
 ```
 
 ## Project structure

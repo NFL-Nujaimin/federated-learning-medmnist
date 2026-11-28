@@ -1,8 +1,4 @@
-"""Run ONE federated experiment in Flower's simulation engine.
-
-Usage (normally called by run_experiments.py):
-    FLMED_EXPERIMENT='{"name": ..., ...}' python -m fl_medmnist.run_one
-"""
+"""Run ONE federated experiment in Flower's simulation engine."""
 
 import json
 import os

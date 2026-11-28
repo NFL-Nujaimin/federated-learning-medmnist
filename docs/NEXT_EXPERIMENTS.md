@@ -1,4 +1,4 @@
-# Your own experiment
+# Futher Experiments
 
 The benchmark covers **label skew**: hospitals see different mixes of tissue
 classes. The thing it leaves out, and the thing that matters most in real
@@ -32,11 +32,6 @@ keeping normalisation layers local (FedBN, Li et al., ICLR 2021) beat FedAvg and
    (`local_val_accuracy` is already logged), because FedBN is about serving each
    hospital well.
 
-**Why this one:** it's about 60 to 100 lines of your own code, touches every file,
-gives a clean story for an interview ("label skew vs feature skew"), and connects
-directly to your research on federated mammography across hospitals, without
-using any of your research data or code.
-
 ## Smaller warm-ups (an hour each)
 
 - **μ sweep.** `--only fedprox_dir0.1 --mu 0.001`, then `0.1`, then `1.0`. Plot
@@ -47,7 +42,7 @@ using any of your research data or code.
 - **Multiple seeds.** `--seed 1`, `2`, `3` and report mean ± std; this makes every
   claim in the README stronger.
 
-## Bigger follow-ups (later)
+## Other Experiments
 
 - **FedAdam / FedYogi** (server-side optimisers, already in `flwr.serverapp.strategy`).
 - **Explainability in FL:** compute Grad-CAM for the global model vs a client's

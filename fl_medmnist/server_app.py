@@ -1,10 +1,4 @@
-"""Flower ServerApp: orchestrates rounds and evaluates the global model.
-
-The experiment (strategy, partition, hyper-parameters) is read from the
-FLMED_EXPERIMENT environment variable, which run_experiments.py sets.
-After every round the server tests the global model on the official
-PathMNIST test split, which no client trains on.
-"""
+"""Flower ServerApp: The Coordination/Global Server"""
 
 from __future__ import annotations
 
@@ -74,7 +68,6 @@ def main(grid: Grid, context: Context) -> None:
         evaluate_fn=central_evaluate,
     )
 
-    # Merge client-side metrics (train loss, local validation accuracy) into history.
     by_round = {h["round"]: h for h in history}
     for rnd, rec in result.train_metrics_clientapp.items():
         by_round.setdefault(rnd, {"round": rnd})["train_loss"] = float(rec["train_loss"])

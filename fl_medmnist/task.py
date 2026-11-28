@@ -1,4 +1,4 @@
-"""Local training (with optional FedProx proximal term) and evaluation."""
+"""Local Training and Evaluation"""
 
 from __future__ import annotations
 
@@ -16,15 +16,8 @@ def train(
     proximal_mu: float = 0.0,
     device: str = "cpu",
 ) -> float:
-    """Train `model` in place and return the average training loss.
 
-    If proximal_mu > 0 this is FedProx (Li et al., 2020): the loss gets an extra
-    (mu/2) * ||w - w_global||^2 term that pulls local weights back toward the
-    global model the client received this round, limiting "client drift" when
-    data is non-IID. With mu = 0 it reduces to plain FedAvg local training.
-    """
     model.to(device).train()
-    # Frozen copy of the global weights received at the start of the round.
     global_params = [p.detach().clone() for p in model.parameters()]
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.SGD(model.parameters(), lr=lr, momentum=0.9)
@@ -47,7 +40,6 @@ def train(
 
 @torch.no_grad()
 def evaluate(model: nn.Module, loader: DataLoader, num_classes: int = 9, device: str = "cpu") -> dict[str, float]:
-    """Return loss, accuracy and macro-F1 on `loader`."""
     model.to(device).eval()
     criterion = nn.CrossEntropyLoss(reduction="sum")
     loss, n = 0.0, 0
@@ -63,7 +55,7 @@ def evaluate(model: nn.Module, loader: DataLoader, num_classes: int = 9, device:
     precision = tp / np.maximum(confusion.sum(0), 1)
     recall = tp / np.maximum(confusion.sum(1), 1)
     f1 = 2 * precision * recall / np.maximum(precision + recall, 1e-12)
-    present = confusion.sum(1) > 0  # ignore classes absent from this split
+    present = confusion.sum(1) > 0
     return {
         "loss": loss / max(n, 1),
         "accuracy": float(tp.sum() / max(n, 1)),

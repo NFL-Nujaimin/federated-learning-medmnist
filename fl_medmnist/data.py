@@ -1,14 +1,4 @@
-"""Loading PathMNIST and splitting it across simulated hospitals (clients).
-
-Two partitioning schemes:
-
-* IID: shuffle the training set and deal it out evenly, so every client sees
-  roughly the same label distribution as the whole dataset.
-* Dirichlet(alpha): for each class, draw client proportions from a
-  Dirichlet(alpha) distribution and split that class's images accordingly.
-  Small alpha (0.1) means each client holds only a few classes (strongly
-  non-IID); larger alpha (0.5) is milder; alpha -> infinity approaches IID.
-"""
+"""Data Files"""
 
 from __future__ import annotations
 
@@ -23,7 +13,6 @@ from torch.utils.data import DataLoader, TensorDataset
 NUM_CLASSES = 9
 DATA_DIR = Path(os.environ.get("FLMED_DATA_DIR", Path(__file__).resolve().parent.parent / "data"))
 
-# PathMNIST class names (from the MedMNIST v2 paper / medmnist.INFO)
 CLASS_NAMES = [
     "adipose", "background", "debris", "lymphocytes", "mucus",
     "smooth muscle", "normal mucosa", "stroma", "tumor epithelium",
@@ -38,7 +27,6 @@ def _fake_split(split: str) -> tuple[np.ndarray, np.ndarray]:
     n = {"train": 3000, "val": 300, "test": 600}[split]
     rng = np.random.default_rng({"train": 0, "val": 1, "test": 2}[split])
     labels = rng.integers(0, NUM_CLASSES, size=n)
-    # Make classes weakly learnable: each class shifts mean intensity.
     imgs = rng.normal(0, 40, size=(n, 28, 28, 3)) + 20 * labels[:, None, None, None] + 40
     return np.clip(imgs, 0, 255).astype(np.uint8), labels.astype(np.int64)
 
@@ -48,7 +36,7 @@ def load_split(split: str) -> tuple[np.ndarray, np.ndarray]:
     """Return (images uint8 [N,28,28,3], labels int64 [N]) for train/val/test."""
     if os.environ.get("FLMED_FAKE_DATA") == "1":
         return _fake_split(split)
-    import medmnist  # imported lazily so tests don't need it
+    import medmnist
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     ds = medmnist.PathMNIST(split=split, download=True, root=str(DATA_DIR), size=28)
@@ -56,7 +44,6 @@ def load_split(split: str) -> tuple[np.ndarray, np.ndarray]:
 
 
 def to_tensor_dataset(imgs: np.ndarray, labels: np.ndarray) -> TensorDataset:
-    # uint8 HWC -> float CHW in [-1, 1]
     x = torch.from_numpy(imgs).permute(0, 3, 1, 2).float().div(255.0).sub(0.5).div(0.5)
     y = torch.from_numpy(labels).long()
     return TensorDataset(x, y)

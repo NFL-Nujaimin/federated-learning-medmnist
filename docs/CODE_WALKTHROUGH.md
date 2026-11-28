@@ -1,9 +1,6 @@
 # Code walkthrough
 
-Read the files in this order. Each section says what the file does, the key
-lines, and a question an interviewer might ask about it.
-
-## 1. `fl_medmnist/data.py`: who holds which images
+## 1. `fl_medmnist/data.py`: Data Files
 
 - `load_split(split)` downloads PathMNIST through the `medmnist` package and
   returns raw numpy arrays: images `uint8 [N, 28, 28, 3]`, labels `int64 [N]`.
@@ -23,12 +20,7 @@ lines, and a question an interviewer might ask about it.
   process rebuilds the partition independently and they must all agree.
 - `to_tensor_dataset` converts HWC uint8 to CHW float in [-1, 1].
 
-**Interview question:** *Why split by class with a Dirichlet instead of just
-giving each client 2 classes?* It gives one knob (α) that moves smoothly from
-"almost IID" to "almost one class each", and it's the standard setup since Hsu
-et al. (2019), so results are comparable with papers.
-
-## 2. `fl_medmnist/model.py`: the network
+## 2. `fl_medmnist/model.py`: CNN Model
 
 Three `Conv → GroupNorm → ReLU → MaxPool` blocks (28→14→7→3) and a two-layer
 classifier: 132k parameters.
@@ -40,12 +32,12 @@ suffers (Hsieh et al., 2020). GroupNorm normalises within each sample and has no
 running statistics, so it averages cleanly. (Keeping BatchNorm but **not**
 averaging it is FedBN, one of the follow-up ideas in `NEXT_EXPERIMENTS.md`.)
 
-## 3. `fl_medmnist/task.py`: local training and evaluation
+## 3. `fl_medmnist/task.py`: Local Training and Evaluation
 
 `train()` is ordinary PyTorch SGD with one addition:
 
 ```python
-global_params = [p.detach().clone() for p in model.parameters()]   # weights received this round
+global_params = [p.detach().clone() for p in model.parameters()]
 ...
 if proximal_mu > 0:
     prox = sum(((p - g) ** 2).sum() for p, g in zip(model.parameters(), global_params))
@@ -64,7 +56,7 @@ paper's analysis is about, and its gradient `mu·(w − w_global)` is simple.)
 Macro-F1 matters here: PathMNIST classes aren't perfectly balanced, and on
 non-IID splits a model can look fine on accuracy while ignoring a rare class.
 
-## 4. `fl_medmnist/client_app.py`: one hospital
+## 4. `fl_medmnist/client_app.py`: One Hospital/Client
 
 Flower's newer **Message API** (Flower ≥ 1.21). A `ClientApp` registers two handlers:
 
@@ -83,7 +75,7 @@ same client code serves both strategies.
 `torch.set_num_threads(1)`: several clients run in parallel (one per CPU core),
 and without this each would try to use every core and they'd slow each other down.
 
-## 5. `fl_medmnist/server_app.py`: the coordinator
+## 5. `fl_medmnist/server_app.py`: The Coordination/Global Server
 
 `@app.main()` builds the strategy (`FedAvg` or `FedProx` from
 `flwr.serverapp.strategy`) and calls `strategy.start(...)`, which runs the
@@ -96,7 +88,7 @@ comparison fair across partitions.
 
 At the end it writes `results/<name>.json` with the config and per-round history.
 
-## 6. `fl_medmnist/run_one.py` and `run_experiments.py`: running it
+## 6. `fl_medmnist/run_one.py` and `run_experiments.py`: Running Model
 
 `run_simulation()` starts Flower's simulation engine (Ray under the hood):
 10 virtual clients, each with 1 CPU, so on a 4-core machine 4 train at a time.
@@ -104,25 +96,8 @@ At the end it writes `results/<name>.json` with the config and per-round history
 subprocess (clean Ray state per run), passing the run's settings in the
 `FLMED_EXPERIMENT` environment variable. Then it calls `make_report.py`.
 
-## 7. `make_report.py`: plots and table
+## 7. `make_report.py`: Plots and Table
 
 Reads every JSON, computes final accuracy, the mean ± std over the last 5 rounds
 (less noisy than the last round alone), best round, macro-F1 and rounds to reach
 80%, then draws the three figures and writes the README table.
-
-## Things to be able to explain in an interview
-
-1. **What is client drift?** With non-IID data, each client's local optimum is
-   different. Several local SGD steps pull each model toward its own optimum,
-   and averaging these drifted models gives a worse global model than averaging
-   gradients would.
-2. **How does FedProx address it?** The proximal term bounds how far a client
-   can drift in one round. It costs nothing in communication.
-3. **What does μ trade off?** Large μ means little drift but slow learning (clients
-   barely move). μ → 0 is FedAvg. The right μ depends on how non-IID the data is.
-4. **Why doesn't FedProx always win?** With 1 local epoch and full participation,
-   drift is limited anyway, so the proximal term has little to correct. Its benefit
-   grows with more local epochs, partial participation, and stronger heterogeneity.
-5. **Why is this relevant to real hospitals?** Hospitals differ in patient
-   populations (label skew, which is what this repo simulates) and in scanners and
-   protocols (feature skew, which it doesn't, yet).

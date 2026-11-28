@@ -122,7 +122,6 @@ def plot_bars(df: pd.DataFrame, out: Path) -> None:
                 ax.text(xi, v + sd + 0.003, f"{v:.1%}", ha="center", va="bottom", fontsize=8)
                 tops.append(v + sd)
     lows = (df.last5_mean - df.last5_std).min()
-    # Zoomed y-axis so the differences are visible; the title says so.
     ax.set_ylim(max(0.0, np.floor((lows - 0.03) * 20) / 20), min(1.0, max(tops) + 0.02))
     ax.set_xticks(x, parts)
     ax.set_ylabel("Test accuracy (mean ± std, last 5 rounds)")
@@ -175,7 +174,7 @@ def main() -> None:
     plot_bars(df, results_dir / "final_accuracy_bar.png")
     try:
         plot_partitions(runs, results_dir / "partitions.png")
-    except Exception as e:  # e.g. PathMNIST not downloaded on this machine
+    except Exception as e:
         print(f"Skipped partitions.png ({e})")
     readme = ROOT / "README.md"
     if results_dir.resolve() == (ROOT / "results").resolve() and readme.exists():
